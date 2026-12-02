@@ -1,0 +1,6 @@
+.venv
+__pycache__/
+mlx-2.2/
+maze.txt
+.mypy_cache/
+maze_analyzer.py

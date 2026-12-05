@@ -3,7 +3,7 @@ from create_matrice import Maze, N, E, S, W
 
 
 def dfs_gen(maze: Maze, start: tuple[int, int], seed: int | None) -> None:
-    """"""
+    """carves a perfect maze with a backtracking DFS using a seed"""
     rand_num = random.Random(seed)
     sx, sy = start
     maze.get_cell(sx, sy).visited = True

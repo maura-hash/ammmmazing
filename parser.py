@@ -25,10 +25,11 @@ class Config:
 
 
 class ConfigError(Exception):
-    """gets all the errors"""
+    """gets all the errors as ConfigError"""
 
 
 def read_file(path: str) -> list[str]:
+    """tries to read the config file, raises ConfigError on OSError"""
     try:
         with open(path, "r") as file:
             return file.readlines()
@@ -37,10 +38,12 @@ def read_file(path: str) -> list[str]:
 
 
 def is_ignorable(line: str) -> bool:
+    """True for an empty line or a comment"""
     return not line or line.startswith("#")
 
 
 def split_key_value(line: str) -> tuple[str, str]:
+    """checks that '=' is present and ignores the spaces around it"""
     if "=" not in line:
         raise ConfigError("Error: missing '=' sign")
     key, value = (part.strip() for part in line.split("=", 1))
@@ -52,16 +55,19 @@ def split_key_value(line: str) -> tuple[str, str]:
 
 
 def check_known_key(key: str) -> None:
+    """raises ConfigError on an unknown key"""
     if key not in REQUIRED_KEYS + OPTIONAL_KEYS:
         raise ConfigError(f"Error: unknown key '{key}'")
 
 
 def check_duplicate(key: str, raw: dict[str, str]) -> None:
+    """raises ConfigError if the key is already present"""
     if key in raw:
         raise ConfigError(f"Error: duplicate key '{key}'")
 
 
 def parse_lines(lines: list[str]) -> dict[str, str]:
+    """checks that the lines are clean and returns a raw dictionary"""
     raw: dict[str, str] = {}
     for line in lines:
         line = line.strip()
@@ -75,12 +81,14 @@ def parse_lines(lines: list[str]) -> dict[str, str]:
 
 
 def check_required_keys(raw: dict[str, str]) -> None:
+    """raises ConfigError listing the missing mandatory keys"""
     missing = [key for key in REQUIRED_KEYS if key not in raw]
     if missing:
         raise ConfigError(f"missing required keys: {', '.join(missing)}")
 
 
 def parse_size(key: str, value: str) -> int:
+    """converts width and height to int, raises ConfigError if invalid or too low"""
     try:
         number = int(value)
     except ValueError:
@@ -93,6 +101,7 @@ def parse_size(key: str, value: str) -> int:
 
 
 def parse_point(key: str, value: str) -> tuple[int, int]:
+    """converts entry and exit to a tuple, raises ConfigError if invalid"""
     parts = [p.strip() for p in value.split(",")]
     if len(parts) != 2:
         raise ConfigError(f"{key}: expected 'x,y', got '{value}'")
@@ -105,6 +114,7 @@ def parse_point(key: str, value: str) -> tuple[int, int]:
 
 
 def parse_bool(key: str, value: str) -> bool:
+    """accepts only True or False, raises ConfigError otherwise"""
     if value == "True":
         return True
     if value == "False":
@@ -113,12 +123,14 @@ def parse_bool(key: str, value: str) -> bool:
 
 
 def parse_output(key: str, value: str) -> str:
+    """checks the output file name, raises ConfigError if it's a directory"""
     if "/" in value and value.endswith("/"):
         raise ConfigError(f"{key}: '{value}' is a directory, not a file")
     return value
 
 
 def parse_seed(raw: dict[str, str]) -> int | None:
+    """converts the seed to int if present, raises ConfigError if invalid"""
     if "SEED" not in raw:
         return None
     elif raw["SEED"] == "":
@@ -135,6 +147,7 @@ def parse_seed(raw: dict[str, str]) -> int | None:
 def check_point_in_bounds(
     key: str, point: tuple[int, int], width: int, height: int
 ) -> None:
+    """checks that entry and exit are inside the grid, raises ConfigError otherwise"""
     x, y = point
     if not (0 <= x < width and 0 <= y < height):
         raise ConfigError(
@@ -146,12 +159,13 @@ def check_point_in_bounds(
 def check_entry_exit_different(
     entry: tuple[int, int], exit_: tuple[int, int]
 ) -> None:
+    """checks that entry and exit are not the same cell, raises ConfigError otherwise"""
     if entry == exit_:
         raise ConfigError("ENTRY and EXIT must be different")
 
 
 def build_config(raw: dict[str, str]) -> Config:
-    """converts values in the wanted type and """
+    """checks that values have the right type and range, builds the Config"""
     width = parse_size("WIDTH", raw["WIDTH"])
     height = parse_size("HEIGHT", raw["HEIGHT"])
     entry = parse_point("ENTRY", raw["ENTRY"])

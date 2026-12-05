@@ -7,6 +7,7 @@ def open_extra_walls(
     seed: int | None,
     blocked: set[tuple[int, int]],
 ) -> None:
+    """creates a non-perfect maze by eliminating dead-ends, it works on the perfect maze created by the DFS"""
     rand = random.Random(seed)
     for y in range(maze.height):
         for x in range(maze.width):

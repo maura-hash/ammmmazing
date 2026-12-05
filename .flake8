@@ -6,4 +6,7 @@ exclude =
     .venv,
     src,
     ubuntu,
-    fedora
+    fedora,
+    build,
+    dist,
+    *.egg-info

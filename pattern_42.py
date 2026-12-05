@@ -4,6 +4,7 @@ from create_matrice import Maze
 def place_42_pattern(
     maze: Maze, entry: tuple[int, int], exit_: tuple[int, int], PATTERN_42
 ) -> set[tuple[int, int]]:
+    """computes the cells of the "42" pattern inside the maze, keeping closed its set of cells"""
     ph, pw = len(PATTERN_42), len(PATTERN_42[0])
     if maze.width < pw + 2 or maze.height < ph + 2:
         print("Error: maze too small for the 42 pattern, skipping it")

@@ -7,7 +7,7 @@ LETTERS = {N: "N", E: "E", S: "S", W: "W"}
 def solve_bfs(
     maze: Maze, entry: tuple[int, int], exit: tuple[int, int]
 ) -> str:
-    """solves the whole maze"""
+    """finds the shortest path from entry to exit using a BFS"""
     queue = deque([entry])
     visited_parent: dict[
         tuple[int, int], tuple[tuple[int, int], int] | None

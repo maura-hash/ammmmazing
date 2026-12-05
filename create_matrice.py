@@ -25,28 +25,27 @@ class MazeCell:
 
 class Maze:
     def __init__(self, width: int, height: int) -> None:
-        self.width = width  # numero colonne
-        self.height = height  # numero righe
-        # grid[y][x] = MazeCell diversa per ogni posizione
-        #
+        """creates the grid using width and height values"""
+        self.width = width  # columns
+        self.height = height  # rows
         self.grid = [
             [MazeCell() for _ in range(width)] for _ in range(height)
         ]
-        # crea la matrice con i valori di width e height
 
-    # dentro i bordi
+
     def in_bounds(self, x: int, y: int) -> bool:
+        """if the bool returned is True it means the coordinates are inside the grid"""
         return 0 <= x < self.width and 0 <= y < self.height
 
-    # ritorna informazione sulla singola cella
-    # Wrapper per evitare di invertire x e y:
-    # fuori da qui ragioni in (x, y), qui dentro viene girato in [y][x].
+
     def get_cell(self, x: int, y: int) -> MazeCell:
+        """returns the cell at y, x, as a wrapper for x, y"""
         return self.grid[y][x]
 
     def neighbor(
         self, x: int, y: int, direction: int
     ) -> tuple[int, int] | None:
+        """returns the coordinates of the adjacent cell in the given direction"""
         dx, dy = DELTA[direction]
         nx, ny = x + dx, y + dy
         # Se la vicina è fuori dalla griglia restituisce None
@@ -54,20 +53,20 @@ class Maze:
         return (nx, ny) if self.in_bounds(nx, ny) else None
 
     def destroy_wall(self, x: int, y: int, direction: int) -> None:
+        """opens the wall between a cell and its neighbor, as long as it's not on the border"""
         n = self.neighbor(x, y, direction)
         if n is None:
-            return  # siamo sul bordo esterno che non puo essere rotto
+            return
 
         self.get_cell(x, y).walls[direction] = 0
-        # *n spachetta la tupla (nx, ny)
         self.get_cell(*n).walls[OPPOSITE[direction]] = 0
 
 
-# CARICA IL CONFIG------
 def load_config(path: str) -> Config:
-    lines = read_file(path)  # legge il file
-    raw = parse_lines(lines)  # dizionari del config.txt
-    check_required_keys(raw)  # chiave mancante???
+    """reads the config.txt, checks for errors and builds config"""
+    lines = read_file(path)
+    raw = parse_lines(lines)
+    check_required_keys(raw)
     return build_config(raw)
 
 
@@ -78,6 +77,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    # Il valore restituito da main() diventa il codice di uscita del programma:
-    # 0 = tutto ok, 1 = errore.
     sys.exit(main())

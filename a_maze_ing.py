@@ -25,6 +25,7 @@ def load_config(path: str) -> Config:
 
 def cell_to_hex(cell: MazeCell) -> str:
     """bit 0 = N, 1 = E, 2 = S, 3 = W; 1 = muro chiuso"""
+    """converts the four walls of a cell into a single hex digit (one bit per wall)"""
     value = sum(cell.walls[d] << d for d in (N, E, S, W))
     return format(value, "X")
 
@@ -36,6 +37,11 @@ def write_output(
     path: str,
     output_file: str,
 ) -> None:
+    """
+        writes the output file:
+        the maze as one hex digit per cell,
+        then entry, exit and path
+    """
     try:
         with open(output_file, "w") as f:
             for y in range(maze.height):
